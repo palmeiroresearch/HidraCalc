@@ -3,7 +3,7 @@
 Herramienta web para calcular líquidos IV y bolos de rescate en pacientes con dengue, basada en los algoritmos oficiales de la OPS (Junio 2020).
 
 ## 🚀 Acceso rápido
-[Abrir calculadora](https://tu-usuario.github.io/Calculadora-Liquidos-IV/)
+[Abrir calculadora](https://palmeiroresearch.github.io/HidraCalc/)
 
 ## 📋 Características principales
 
