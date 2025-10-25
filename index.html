@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Líquidos IV - Dengue OPS</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0891b2">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0891b2 0%, #06b6d4 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: #164e63;
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 15px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            animation: slideIn 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card h2 {
+            color: #164e63;
+            margin-bottom: 20px;
+            font-size: 22px;
+            border-bottom: 3px solid #0891b2;
+            padding-bottom: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #164e63;
+            font-size: 14px;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #0891b2;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(8, 145, 178, 0.2);
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .result-box {
+            background: linear-gradient(135deg, #ecfeff 0%, #cffafe 100%);
+            border: 2px solid #0891b2;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .result-box.show {
+            display: block;
+        }
+
+        .result-box h3 {
+            color: #164e63;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .dose-display {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .dose-display strong {
+            color: #0891b2;
+        }
+
+        .warning-box {
+            background: #fef3c7;
+            border: 2px solid #f59e0b;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            display: none;
+        }
+
+        .warning-box.show {
+            display: block;
+        }
+
+        .warning-box strong {
+            color: #b45309;
+        }
+
+        .error-box {
+            background: #fee2e2;
+            border: 2px solid #ef4444;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            display: none;
+        }
+
+        .error-box.show {
+            display: block;
+        }
+
+        .error-box strong {
+            color: #dc2626;
+        }
+
+        .bolo-section {
+            background: #fff7ed;
+            border: 2px solid #fb923c;
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .bolo-toggle {
+            background: #fb923c;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .bolo-toggle:hover {
+            background: #f97316;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(251, 146, 60, 0.3);
+        }
+
+        .bolo-toggle .arrow {
+            transition: transform 0.3s ease;
+        }
+
+        .bolo-toggle.active .arrow {
+            transform: rotate(90deg);
+        }
+
+        .bolo-content {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .bolo-content.show {
+            display: block;
+        }
+
+        .info-box {
+            background: #f0f9ff;
+            border: 2px solid #bae6fd;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .info-box strong {
+            color: #0c4a6e;
+        }
+
+        .footer {
+            background: #164e63;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 20px;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .offline-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #10b981;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: none;
+            z-index: 10000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .offline-indicator.offline {
+            background: #f59e0b;
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .input-row {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            body {
+                padding: 10px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+        }
+
+        .text-small { 
+            font-size: 13px; 
+        }
+        
+        .text-muted { 
+            color: #6b7280; 
+        }
+    </style>
+</head>
+<body>
+    <div class="offline-indicator" id="offlineIndicator">
+        📱 Modo offline activo
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>💧 Calculadora Líquidos IV - Dengue</h1>
+            <p>Basada en algoritmos OPS 2020 para manejo de dengue</p>
+        </div>
+
+        <div class="card">
+            <h2>Calculadora de Líquidos IV</h2>
+            
+            <div class="input-row">
+                <div class="input-group">
+                    <label for="peso">Peso (kg) *</label>
+                    <input type="number" id="peso" placeholder="Ej: 70" step="0.1" min="1">
+                </div>
+                <div class="input-group">
+                    <label for="talla">Talla (cm) <span class="text-small text-muted">(opcional)</span></label>
+                    <input type="number" id="talla" placeholder="Ej: 170" step="1" min="50">
+                </div>
+            </div>
+
+            <div class="input-row">
+                <div class="input-group">
+                    <label for="velocidad">Velocidad (ml/kg/h) *</label>
+                    <input type="number" id="velocidad" placeholder="Máx: 19.9" step="0.1" min="0.1" max="19.9">
+                </div>
+                <div class="input-group">
+                    <label for="duracion">Duración (horas) *</label>
+                    <input type="number" id="duracion" placeholder="Ej: 4" step="0.5" min="0.5">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="tipoGoteo">Tipo de goteo</label>
+                <select id="tipoGoteo">
+                    <option value="20">Normogotero (20 gotas/ml)</option>
+                    <option value="10">Macrogotero (10 gotas/ml)</option>
+                    <option value="60">Microgotero (60 gotas/ml)</option>
+                </select>
+            </div>
+
+            <div class="error-box" id="errorVelocidad">
+                <strong>⚠️ VELOCIDAD EXCESIVA</strong><br>
+                Velocidad ≥20 ml/kg/h sugiere necesidad de bolo rápido. Considerar usar la calculadora de bolos.
+            </div>
+
+            <div class="warning-box" id="warningLimite">
+                <strong>⚠️ Límite de volumen excedido</strong><br>
+                <span id="warningLimiteTexto"></span>
+            </div>
+
+            <div class="result-box" id="resultadoCalculo">
+                <h3>📋 Indicación calculada</h3>
+                <div class="dose-display" id="indicacionTexto"></div>
+            </div>
+
+            <div class="info-box">
+                <strong>💡 Guía de velocidades OPS para Dengue:</strong><br>
+                <br>
+                <strong>Dengue con signos de alarma (sin comorbilidad):</strong><br>
+                • Carga inicial: 10 ml/kg/h × 1 hora<br>
+                • Reducción 1: 5-7 ml/kg/h × 2-4 horas<br>
+                • Reducción 2: 3-5 ml/kg/h × 2-4 horas<br>
+                • Mantenimiento: 2-4 ml/kg/h × 24-48 horas<br>
+                <br>
+                <strong>Dengue con signos de alarma + comorbilidad o adulto mayor:</strong><br>
+                • Carga inicial: 5 ml/kg/h × 1 hora<br>
+                • Reducción 1: 4 ml/kg/h × 2-4 horas<br>
+                • Reducción 2: 3 ml/kg/h × 2-4 horas<br>
+                • Mantenimiento: 2 ml/kg/h × 2-4 horas<br>
+                <br>
+                <strong>Dengue grave (shock - usar calculadora de bolos):</strong><br>
+                • Bolo: 20 ml/kg en 15-30 minutos<br>
+                • Post-bolo: 10 ml/kg/h × 1-2 horas<br>
+                • Luego reducir progresivamente: 5-7 → 3-5 → 2-4 ml/kg/h
+            </div>
+        </div>
+
+        <div class="card">
+            <button class="bolo-toggle" id="boloToggle">
+                <span class="arrow">▶</span>
+                <span>Calculadora Bolo de Rescate</span>
+            </button>
+            
+            <div class="bolo-content" id="boloContent">
+                <div class="input-row" style="margin-top: 20px;">
+                    <div class="input-group">
+                        <label for="boloVolumen">Volumen (ml/kg)</label>
+                        <input type="number" id="boloVolumen" placeholder="Típico: 10-20" step="1" min="5" max="20" value="10">
+                    </div>
+                    <div class="input-group">
+                        <label for="boloTiempo">Tiempo (minutos)</label>
+                        <input type="number" id="boloTiempo" placeholder="Típico: 15-30" step="5" min="5" max="60" value="15">
+                    </div>
+                </div>
+
+                <div class="result-box" id="resultadoBolo">
+                    <h3>💉 Bolo de rescate</h3>
+                    <div class="dose-display" id="boloTexto"></div>
+                </div>
+
+                <div class="info-box">
+                    <strong>📌 Indicaciones OPS para bolos en Dengue:</strong><br>
+                    • <strong>Dengue grave con shock:</strong> 20 ml/kg en 15-30 min<br>
+                    • Reevaluar después de cada bolo<br>
+                    • Pueden requerirse 2-3 bolos consecutivos<br>
+                    • Si persiste shock después de 3 bolos: considerar UCI, aminas, evaluar hemorragia oculta<br>
+                    <br>
+                    <strong>⚠️ Criterios de shock en dengue:</strong><br>
+                    • Presión de pulso ≤20 mmHg<br>
+                    • Hipotensión para la edad<br>
+                    • Llenado capilar >2 segundos<br>
+                    • Taquicardia, extremidades frías, pulso débil
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <strong>⚠️ Herramienta de apoyo clínico</strong><br>
+            Basada en "Algoritmos para el Manejo Clínico de Casos de Dengue" (OPS, Junio 2020).<br>
+            Los cálculos son orientativos. Ajustar según condición clínica, respuesta del paciente y protocolos institucionales.
+        </div>
+    </div>
+
+    <script>
+        // Elementos del DOM
+        const pesoInput = document.getElementById('peso');
+        const tallaInput = document.getElementById('talla');
+        const velocidadInput = document.getElementById('velocidad');
+        const duracionInput = document.getElementById('duracion');
+        const tipoGoteoSelect = document.getElementById('tipoGoteo');
+        const boloVolumenInput = document.getElementById('boloVolumen');
+        const boloTiempoInput = document.getElementById('boloTiempo');
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', () => {
+            setupEventListeners();
+            updateConnectionStatus();
+        });
+
+        function setupEventListeners() {
+            // Calculadora principal
+            pesoInput.addEventListener('input', calcularLiquidos);
+            tallaInput.addEventListener('input', calcularLiquidos);
+            velocidadInput.addEventListener('input', calcularLiquidos);
+            duracionInput.addEventListener('input', calcularLiquidos);
+            tipoGoteoSelect.addEventListener('change', calcularLiquidos);
+
+            // Bolo toggle
+            document.getElementById('boloToggle').addEventListener('click', toggleBolo);
+
+            // Bolo
+            boloVolumenInput.addEventListener('input', calcularBolo);
+            boloTiempoInput.addEventListener('input', calcularBolo);
+            pesoInput.addEventListener('input', calcularBolo);
+        }
+
+        function toggleBolo() {
+            const toggle = document.getElementById('boloToggle');
+            const content = document.getElementById('boloContent');
+            
+            toggle.classList.toggle('active');
+            content.classList.toggle('show');
+        }
+
+        function calcularLiquidos() {
+            const peso = parseFloat(pesoInput.value);
+            const talla = parseFloat(tallaInput.value);
+            const velocidad = parseFloat(velocidadInput.value);
+            const duracion = parseFloat(duracionInput.value);
+            const gotasPorMl = parseInt(tipoGoteoSelect.value);
+
+            // Limpiar mensajes
+            document.getElementById('errorVelocidad').classList.remove('show');
+            document.getElementById('warningLimite').classList.remove('show');
+            document.getElementById('resultadoCalculo').classList.remove('show');
+
+            // Validaciones básicas
+            if (!peso || !velocidad || !duracion) {
+                return;
+            }
+
+            // Validar velocidad máxima
+            if (velocidad >= 20) {
+                document.getElementById('errorVelocidad').classList.add('show');
+                velocidadInput.value = 19.9;
+                return;
+            }
+
+            // Cálculo del volumen total
+            const volumenTotal = peso * velocidad * duracion;
+
+            // Calcular límite máximo
+            let limiteMax = null;
+            let razonLimite = '';
+
+            if (talla && talla > 0) {
+                // Si hay talla, calcular superficie corporal (Mosteller)
+                const superficieCorporal = Math.sqrt((peso * talla) / 3600);
+                limiteMax = (superficieCorporal * 2000 * duracion) / 24; // 2000 ml/m²/24h
+                razonLimite = `Límite por superficie corporal (${superficieCorporal.toFixed(2)} m²): ${limiteMax.toFixed(0)} ml en ${duracion}h`;
+            } else {
+                // Límites por peso
+                if (peso < 40) {
+                    limiteMax = null; // Sin límite artificial
+                } else if (peso >= 40 && peso <= 70) {
+                    limiteMax = (2500 * duracion) / 4; // Proporcional a 2500ml/4h
+                    razonLimite = `Límite para peso 40-70 kg: ${limiteMax.toFixed(0)} ml en ${duracion}h (2500 ml/4h proporcionalmente)`;
+                } else {
+                    limiteMax = (3000 * duracion) / 4; // Proporcional a 3000ml/4h
+                    razonLimite = `Límite para peso >70 kg: ${limiteMax.toFixed(0)} ml en ${duracion}h (3000 ml/4h proporcionalmente)`;
+                }
+            }
+
+            // Verificar si excede el límite
+            if (limiteMax && volumenTotal > limiteMax) {
+                document.getElementById('warningLimiteTexto').textContent = razonLimite;
+                document.getElementById('warningLimite').classList.add('show');
+            }
+
+            // Cálculo del goteo
+            const gotasPorMinuto = (volumenTotal * gotasPorMl) / (duracion * 60);
+
+            // Calcular número de frascos de 500ml necesarios
+            const frascos = Math.ceil(volumenTotal / 500);
+
+            // Calcular también ml/h
+            const mlPorHora = volumenTotal / duracion;
+
+            // Mostrar resultado
+            const tipoGoteoTexto = gotasPorMl === 20 ? 'normogotero' : 
+                                   gotasPorMl === 10 ? 'macrogotero' : 'microgotero';
+
+            document.getElementById('indicacionTexto').innerHTML = `
+                <strong>NaCl 0.9%</strong> (o solución indicada)<br>
+                Administrar <strong>${volumenTotal.toFixed(1)} ml</strong> a durar <strong>${duracion} horas</strong><br>
+                a razón de <strong>${gotasPorMinuto.toFixed(1)} gotas/min</strong> (${tipoGoteoTexto})<br>
+                o <strong>${mlPorHora.toFixed(1)} ml/h</strong> en bomba de infusión<br>
+                <br>
+                <span class="text-muted">Frascos necesarios: ${frascos} × 500ml</span><br>
+                <span class="text-muted">Cálculo: ${velocidad} ml/kg/h × ${peso} kg × ${duracion} h = ${volumenTotal.toFixed(1)} ml</span>
+            `;
+
+            document.getElementById('resultadoCalculo').classList.add('show');
+        }
+
+        function calcularBolo() {
+            const peso = parseFloat(pesoInput.value);
+            const volumen = parseFloat(boloVolumenInput.value);
+            const tiempo = parseFloat(boloTiempoInput.value);
+
+            if (!peso || !volumen || !tiempo) {
+                document.getElementById('resultadoBolo').classList.remove('show');
+                return;
+            }
+
+            const volumenTotal = peso * volumen;
+            const gotasPorMl = parseInt(tipoGoteoSelect.value);
+            const gotasPorMinuto = (volumenTotal * gotasPorMl) / tiempo;
+            const mlPorHora = (volumenTotal * 60) / tiempo;
+
+            const tipoGoteoTexto = gotasPorMl === 20 ? 'normogotero' : 
+                                   gotasPorMl === 10 ? 'macrogotero' : 'microgotero';
+
+            const frascos = Math.ceil(volumenTotal / 500);
+
+            document.getElementById('boloTexto').innerHTML = `
+                <strong>NaCl 0.9%</strong> (o solución indicada)<br>
+                Administrar <strong>${volumenTotal.toFixed(1)} ml</strong> en <strong>${tiempo} minutos</strong><br>
+                a razón de <strong>${gotasPorMinuto.toFixed(1)} gotas/min</strong> (${tipoGoteoTexto})<br>
+                o <strong>${mlPorHora.toFixed(1)} ml/h</strong> en bomba de infusión<br>
+                <br>
+                <span class="text-muted">Frascos necesarios: ${frascos} × 500ml</span><br>
+                <span class="text-muted">Cálculo: ${volumen} ml/kg × ${peso} kg = ${volumenTotal.toFixed(1)} ml</span>
+            `;
+
+            document.getElementById('resultadoBolo').classList.add('show');
+        }
+
+        // Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('Service Worker registrado:', reg))
+                    .catch(err => console.log('Error al registrar Service Worker:', err));
+            });
+        }
+
+        // Detector de conexión
+        function updateConnectionStatus() {
+            const indicator = document.getElementById('offlineIndicator');
+            if (navigator.onLine) {
+                indicator.classList.remove('offline');
+            } else {
+                indicator.classList.add('offline');
+            }
+        }
+
+        window.addEventListener('online', updateConnectionStatus);
+        window.addEventListener('offline', updateConnectionStatus);
+    </script>
+</body>
+</html>
